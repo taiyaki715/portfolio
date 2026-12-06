@@ -98,8 +98,14 @@ const formatDate = (iso: string) =>
     gap: 16px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    padding-bottom: 12px;
-    scrollbar-width: thin;
+    /* ホバー時の浮き上がりが切れないよう上下に余白 */
+    padding-block: 4px;
+    /* スクロールバーを非表示（スクロール自体は可能） */
+    scrollbar-width: none;
+  }
+
+  .cards::-webkit-scrollbar {
+    display: none;
   }
 
   .cards li {
