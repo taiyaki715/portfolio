@@ -19,13 +19,23 @@ const formatDate = (iso: string) =>
 <section class="repos" aria-labelledby="repos-heading">
   <header>
     <h2 id="repos-heading">Repositories</h2>
-    <a class="all" href={allUrl} target="_blank" rel="noopener">
-      すべて見る
-      <span aria-hidden="true">→</span>
-    </a>
+    <div class="actions">
+      <div class="nav" data-nav hidden>
+        <button type="button" data-dir="-1" aria-label="前のリポジトリ" aria-controls="repo-cards">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+        </button>
+        <button type="button" data-dir="1" aria-label="次のリポジトリ" aria-controls="repo-cards">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+        </button>
+      </div>
+      <a class="all" href={allUrl} target="_blank" rel="noopener">
+        すべて見る
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
   </header>
 
-  <ul class="cards">
+  <ul class="cards" id="repo-cards" tabindex="0" aria-label="リポジトリ一覧">
     {
       visible.map((repo) => (
         <li>
@@ -61,7 +71,7 @@ const formatDate = (iso: string) =>
 
   header {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     margin-bottom: 20px;
   }
@@ -87,6 +97,61 @@ const formatDate = (iso: string) =>
 
   .all:hover {
     opacity: 0.5;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .nav {
+    display: flex;
+    gap: 8px;
+  }
+
+  .nav[hidden] {
+    display: none;
+  }
+
+  .nav button {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  .nav button:hover:not(:disabled) {
+    border-color: var(--fg);
+  }
+
+  .nav button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .nav button:focus-visible,
+  .cards:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  .nav svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   /* 横並び：はみ出た分は横スクロール（スナップ付き） */
@@ -175,3 +240,39 @@ const formatDate = (iso: string) =>
     margin-left: auto;
   }
 </style>
+
+<script>
+  for (const section of document.querySelectorAll<HTMLElement>('.repos')) {
+    const list = section.querySelector<HTMLElement>('.cards')!;
+    const nav = section.querySelector<HTMLElement>('[data-nav]')!;
+    const [prev, next] = nav.querySelectorAll<HTMLButtonElement>('button');
+
+    // カード1枚分（カード幅 + gap）
+    const step = () => {
+      const card = list.querySelector('li');
+      const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+      return card ? card.getBoundingClientRect().width + gap : list.clientWidth;
+    };
+
+    const scroll = (dir: number) => list.scrollBy({ left: dir * step(), behavior: 'smooth' });
+
+    const update = () => {
+      const max = list.scrollWidth - list.clientWidth;
+      nav.hidden = max <= 1; // はみ出していなければボタン自体を隠す
+      prev.disabled = list.scrollLeft <= 1;
+      next.disabled = list.scrollLeft >= max - 1;
+    };
+
+    prev.addEventListener('click', () => scroll(-1));
+    next.addEventListener('click', () => scroll(1));
+    list.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        scroll(e.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
+    list.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(list);
+    update();
+  }
+</script>
