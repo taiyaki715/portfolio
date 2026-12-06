@@ -2,7 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Profile from '../components/Profile.astro';
 import Links from '../components/Links.astro';
+import Repositories from '../components/Repositories.astro';
 import { profile } from '../data/profile';
+import { repositories, MAX_REPOSITORIES, GITHUB_USER } from '../data/repositories';
 
 const year = new Date().getFullYear();
 ---
@@ -11,6 +13,7 @@ const year = new Date().getFullYear();
   <main>
     <Profile name={profile.name} role={profile.role} />
     <Links links={profile.links} />
+    <Repositories repositories={repositories} max={MAX_REPOSITORIES} user={GITHUB_USER} />
   </main>
   <footer>© {year} {profile.name}</footer>
 </BaseLayout>
@@ -21,7 +24,8 @@ const year = new Date().getFullYear();
     display: flex;
     flex-direction: column;
     justify-content: center;
-    max-width: 720px;
+    max-width: 960px;
+    padding: 48px 0;
   }
 
   footer {
