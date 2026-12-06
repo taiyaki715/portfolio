@@ -1,6 +1,6 @@
 ---
-import type { Repository } from '../data/repositories';
-import { languageColors } from '../data/repositories';
+import type { Repository } from '../lib/github';
+import { languageColors } from '../lib/github';
 
 interface Props {
   repositories: Repository[];
@@ -13,7 +13,12 @@ const visible = repositories.slice(0, max);
 const allUrl = `https://github.com/${user}?tab=repositories`;
 
 const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  new Date(iso).toLocaleDateString('ja-JP', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Asia/Tokyo',
+  });
 ---
 
 <section class="repos" aria-labelledby="repos-heading">
@@ -37,13 +42,19 @@ const formatDate = (iso: string) =>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
     </button>
 
-    <ul class="cards" id="repo-cards" tabindex="0" aria-label="リポジトリ一覧">
+    {visible.length === 0 && (
+      <p class="empty">リポジトリを表示できませんでした。GitHub で直接ご覧ください。</p>
+    )}
+
+    <ul class="cards" id="repo-cards" tabindex="0" aria-label="リポジトリ一覧" hidden={visible.length === 0}>
       {
         visible.map((repo) => (
           <li>
             <a class="card" href={repo.url} target="_blank" rel="noopener">
               <p class="name">{repo.name}</p>
-              <p class="desc">{repo.description}</p>
+              <p class:list={['desc', { none: !repo.description }]}>
+                {repo.description ?? '説明はありません'}
+              </p>
               <div class="meta">
                 {repo.language && (
                   <span class="lang">
@@ -57,7 +68,7 @@ const formatDate = (iso: string) =>
                 <span class="stars" aria-label={`${repo.stars} stars`}>
                   ★ {repo.stars}
                 </span>
-                <time datetime={repo.updatedAt}>{formatDate(repo.updatedAt)}</time>
+                <time datetime={repo.pushedAt}>{formatDate(repo.pushedAt)}</time>
               </div>
             </a>
           </li>
@@ -242,6 +253,23 @@ const formatDate = (iso: string) =>
     overflow: hidden;
   }
 
+  .desc.none {
+    color: var(--muted);
+  }
+
+  .empty {
+    padding: 32px 20px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .cards[hidden] {
+    display: none;
+  }
+
   .meta {
     display: flex;
     flex-wrap: wrap;
@@ -270,7 +298,8 @@ const formatDate = (iso: string) =>
 
 <script>
   for (const section of document.querySelectorAll<HTMLElement>('.repos')) {
-    const list = section.querySelector<HTMLElement>('.cards')!;
+    const list = section.querySelector<HTMLElement>('.cards:not([hidden])');
+    if (!list) continue;
     const prev = section.querySelector<HTMLButtonElement>('.prev')!;
     const next = section.querySelector<HTMLButtonElement>('.next')!;
 

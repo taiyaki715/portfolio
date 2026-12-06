@@ -3,9 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Profile from '../components/Profile.astro';
 import Repositories from '../components/Repositories.astro';
 import { profile } from '../data/profile';
-import { repositories, MAX_REPOSITORIES, GITHUB_USER } from '../data/repositories';
+import { fetchRepositories, MAX_REPOSITORIES, GITHUB_USER } from '../lib/github';
 
 const year = new Date().getFullYear();
+const repositories = await fetchRepositories(GITHUB_USER);
 ---
 
 <BaseLayout title={profile.name} description={`${profile.name} — ${profile.role}`}>
