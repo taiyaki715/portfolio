@@ -1,0 +1,80 @@
+---
+import { formatDate, postUrl, type Post } from '../lib/blog';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ul class="posts">
+  {
+    posts.map((post) => (
+      <li>
+        <a href={postUrl(post)}>
+          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+          <span class="title">
+            {post.data.title}
+            {post.data.draft && <span class="draft">draft</span>}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .posts {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    padding: 18px 0;
+    color: var(--fg);
+    text-decoration: none;
+    transition: opacity 0.15s ease;
+  }
+
+  a:hover {
+    opacity: 0.5;
+  }
+
+  time {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .title {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .draft {
+    margin-left: 8px;
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    vertical-align: middle;
+  }
+
+  @media (max-width: 560px) {
+    a {
+      flex-direction: column;
+      gap: 6px;
+    }
+  }
+</style>

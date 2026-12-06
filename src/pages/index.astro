@@ -2,19 +2,33 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Profile from '../components/Profile.astro';
 import Repositories from '../components/Repositories.astro';
+import PostList from '../components/PostList.astro';
 import { profile } from '../data/profile';
 import { fetchRepositories, MAX_REPOSITORIES, GITHUB_USER } from '../lib/github';
+import { getPosts } from '../lib/blog';
 
-const year = new Date().getFullYear();
+const LATEST_POSTS = 3;
+
 const repositories = await fetchRepositories(GITHUB_USER);
+const latestPosts = (await getPosts()).slice(0, LATEST_POSTS);
 ---
 
 <BaseLayout title={profile.name} description={`${profile.name} — ${profile.role}`}>
   <main>
     <Profile name={profile.name} role={profile.role} />
     <Repositories repositories={repositories} max={MAX_REPOSITORIES} user={GITHUB_USER} />
+    {
+      latestPosts.length > 0 && (
+        <section class="blog" aria-labelledby="blog-heading">
+          <header>
+            <h2 id="blog-heading">Latest posts</h2>
+            <a class="all" href="/blog/">すべての記事 <span aria-hidden="true">→</span></a>
+          </header>
+          <PostList posts={latestPosts} />
+        </section>
+      )
+    }
   </main>
-  <footer>© {year} {profile.name}</footer>
 </BaseLayout>
 
 <style>
@@ -29,14 +43,35 @@ const repositories = await fetchRepositories(GITHUB_USER);
     padding: 48px 0;
   }
 
-  footer {
-    width: 100%;
-    max-width: 960px;
-    margin-inline: auto;
-    border-top: 1px solid var(--line);
-    padding-top: 20px;
+  .blog {
+    margin-top: 72px;
+  }
+
+  .blog header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  h2 {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
     color: var(--muted);
+  }
+
+  .all {
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 14px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--fg);
+    transition: opacity 0.15s ease;
+  }
+
+  .all:hover {
+    opacity: 0.5;
   }
 </style>

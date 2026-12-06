@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { profile } from '../../data/profile';
+import { getPosts } from '../../lib/blog';
+
+const posts = await getPosts();
+---
+
+<BaseLayout title={`Blog | ${profile.name}`} description={`${profile.name} のブログ`}>
+  <main>
+    <h1>Blog</h1>
+    {posts.length > 0 ? <PostList posts={posts} /> : <p class="empty">まだ記事はありません。</p>}
+  </main>
+</BaseLayout>
+
+<style>
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+    padding: 64px 0 96px;
+  }
+
+  h1 {
+    margin-bottom: 40px;
+    font-size: clamp(32px, 6vw, 48px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .empty {
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { profile } from '../data/profile';
 
 interface Props {
   title: string;
@@ -7,6 +8,13 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+const year = new Date().getFullYear();
+
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/', label: 'Home', current: path === '/' },
+  { href: '/blog/', label: 'Blog', current: path.startsWith('/blog') },
+];
 ---
 
 <!doctype html>
@@ -20,6 +28,55 @@ const { title, description } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
+    <header class="site-header">
+      <nav aria-label="サイト">
+        {
+          nav.map((item) => (
+            <a href={item.href} aria-current={item.current ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
     <slot />
+    <footer class="site-footer">© {year} {profile.name}</footer>
   </body>
 </html>
+
+<style>
+  .site-header,
+  .site-footer {
+    width: 100%;
+    max-width: 960px;
+    margin-inline: auto;
+  }
+
+  nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 24px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--fg);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
