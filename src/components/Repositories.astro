@@ -19,49 +19,48 @@ const formatDate = (iso: string) =>
 <section class="repos" aria-labelledby="repos-heading">
   <header>
     <h2 id="repos-heading">Repositories</h2>
-    <div class="actions">
-      <div class="nav" data-nav hidden>
-        <button type="button" data-dir="-1" aria-label="前のリポジトリ" aria-controls="repo-cards">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
-        </button>
-        <button type="button" data-dir="1" aria-label="次のリポジトリ" aria-controls="repo-cards">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
-        </button>
-      </div>
-      <a class="all" href={allUrl} target="_blank" rel="noopener">
-        すべて見る
-        <span aria-hidden="true">→</span>
-      </a>
-    </div>
+    <a class="all" href={allUrl} target="_blank" rel="noopener">
+      すべて見る
+      <span aria-hidden="true">→</span>
+    </a>
   </header>
 
-  <ul class="cards" id="repo-cards" tabindex="0" aria-label="リポジトリ一覧">
-    {
-      visible.map((repo) => (
-        <li>
-          <a class="card" href={repo.url} target="_blank" rel="noopener">
-            <p class="name">{repo.name}</p>
-            <p class="desc">{repo.description}</p>
-            <div class="meta">
-              {repo.language && (
-                <span class="lang">
-                  <span
-                    class="dot"
-                    style={`background:${languageColors[repo.language] ?? 'var(--muted)'}`}
-                  />
-                  {repo.language}
+  <div class="carousel">
+    <button type="button" class="nav prev" data-dir="-1" aria-label="前のリポジトリ" aria-controls="repo-cards" hidden disabled>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+    </button>
+    <button type="button" class="nav next" data-dir="1" aria-label="次のリポジトリ" aria-controls="repo-cards" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+    </button>
+
+    <ul class="cards" id="repo-cards" tabindex="0" aria-label="リポジトリ一覧">
+      {
+        visible.map((repo) => (
+          <li>
+            <a class="card" href={repo.url} target="_blank" rel="noopener">
+              <p class="name">{repo.name}</p>
+              <p class="desc">{repo.description}</p>
+              <div class="meta">
+                {repo.language && (
+                  <span class="lang">
+                    <span
+                      class="dot"
+                      style={`background:${languageColors[repo.language] ?? 'var(--muted)'}`}
+                    />
+                    {repo.language}
+                  </span>
+                )}
+                <span class="stars" aria-label={`${repo.stars} stars`}>
+                  ★ {repo.stars}
                 </span>
-              )}
-              <span class="stars" aria-label={`${repo.stars} stars`}>
-                ★ {repo.stars}
-              </span>
-              <time datetime={repo.updatedAt}>{formatDate(repo.updatedAt)}</time>
-            </div>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+                <time datetime={repo.updatedAt}>{formatDate(repo.updatedAt)}</time>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </section>
 
 <style>
@@ -71,7 +70,7 @@ const formatDate = (iso: string) =>
 
   header {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     margin-bottom: 20px;
   }
@@ -99,46 +98,54 @@ const formatDate = (iso: string) =>
     opacity: 0.5;
   }
 
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+  /* 矢印ボタン：カードの上下中央・左右端に重ねて表示 */
+  .carousel {
+    position: relative;
   }
 
   .nav {
-    display: flex;
-    gap: 8px;
-  }
-
-  .nav[hidden] {
-    display: none;
-  }
-
-  .nav button {
-    width: 36px;
-    height: 36px;
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: 40px;
+    height: 40px;
     display: grid;
     place-items: center;
     border: 1px solid var(--line);
     border-radius: 50%;
     background: var(--bg);
     color: var(--fg);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
     cursor: pointer;
+    transform: translateY(-50%);
     transition:
       border-color 0.15s ease,
-      opacity 0.15s ease;
+      opacity 0.2s ease;
   }
 
-  .nav button:hover:not(:disabled) {
+  .prev {
+    left: -20px;
+  }
+
+  .next {
+    right: -20px;
+  }
+
+  .nav[hidden] {
+    display: none;
+  }
+
+  .nav:hover {
     border-color: var(--fg);
   }
 
-  .nav button:disabled {
-    opacity: 0.3;
-    cursor: default;
+  /* 端に到達した側は非表示 */
+  .nav:disabled {
+    opacity: 0;
+    pointer-events: none;
   }
 
-  .nav button:focus-visible,
+  .nav:focus-visible,
   .cards:focus-visible {
     outline: 2px solid var(--fg);
     outline-offset: 2px;
@@ -244,8 +251,8 @@ const formatDate = (iso: string) =>
 <script>
   for (const section of document.querySelectorAll<HTMLElement>('.repos')) {
     const list = section.querySelector<HTMLElement>('.cards')!;
-    const nav = section.querySelector<HTMLElement>('[data-nav]')!;
-    const [prev, next] = nav.querySelectorAll<HTMLButtonElement>('button');
+    const prev = section.querySelector<HTMLButtonElement>('.prev')!;
+    const next = section.querySelector<HTMLButtonElement>('.next')!;
 
     // カード1枚分（カード幅 + gap）
     const step = () => {
@@ -258,7 +265,8 @@ const formatDate = (iso: string) =>
 
     const update = () => {
       const max = list.scrollWidth - list.clientWidth;
-      nav.hidden = max <= 1; // はみ出していなければボタン自体を隠す
+      // はみ出していなければボタン自体を隠す
+      prev.hidden = next.hidden = max <= 1;
       prev.disabled = list.scrollLeft <= 1;
       next.disabled = list.scrollLeft >= max - 1;
     };
