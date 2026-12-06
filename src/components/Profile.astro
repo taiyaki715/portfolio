@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
+
+interface Props {
+  name: string;
+  role: string;
+}
+
+const { name, role } = Astro.props;
+---
+
+<div class="profile">
+  <Image
+    class="avatar"
+    src={avatar}
+    alt={`${name} のプロフィール画像`}
+    width={224}
+    height={224}
+    loading="eager"
+  />
+  <div>
+    <p class="role">{role}</p>
+    <h1>{name}</h1>
+  </div>
+</div>
+
+<style>
+  .profile {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px 32px;
+  }
+
+  .avatar {
+    flex-shrink: 0;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--line);
+  }
+
+  .role {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(44px, 9vw, 88px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+</style>
